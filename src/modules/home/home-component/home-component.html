@@ -1,0 +1,48 @@
+<div class="container-fluid">
+
+  <mat-toolbar color="primary" class="d-flex justify-content-between">
+    <span>Sistema de Biblioteca</span>
+
+    <div class="nav-buttons">
+      <button mat-button routerLink="dashboard">
+        <mat-icon>home</mat-icon>
+        Home
+      </button>
+
+      <button mat-button routerLink="emprestimos">
+        <mat-icon>school</mat-icon>
+        Emprestimo
+      </button>
+
+      <button mat-button routerLink="funcionario">
+        <mat-icon>school</mat-icon>
+        Funcionários
+      </button>
+
+      <button mat-button routerLink="cliente">
+        <mat-icon>school</mat-icon>
+        Clientes
+      </button>
+
+      <button mat-button routerLink="livro">
+        <mat-icon>school</mat-icon>
+        Livros
+      </button>
+
+      <button mat-button routerLink="categoria">
+        <mat-icon>school</mat-icon>
+        Categorias
+      </button>
+
+      <button mat-button (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        Sair
+      </button>
+    </div>
+  </mat-toolbar>
+
+  <div class="content">
+    <router-outlet></router-outlet>
+  </div>
+
+</div>

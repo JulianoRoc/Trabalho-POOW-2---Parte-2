@@ -1,0 +1,191 @@
+<div class="container py-4">
+
+  <div class="text-center mb-4">
+    <h1 class="fw-bold">Gestão de Clientes</h1>
+    <p class="text-muted">Gerencie, edite e organize os clientes do sistema.</p>
+  </div>
+
+  <mat-card *ngIf="mensagemErro" class="mb-3 bg-warning-subtle border-warning shadow-sm">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">{{ mensagemErro }}</span>
+      <button mat-icon-button color="warn" (click)="mensagemErro = ''">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </mat-card>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-semibold">Lista de Clientes</h3>
+  </div>
+
+  <div *ngIf="!carregando">
+
+    <mat-card class="mb-4 shadow-sm p-3">
+      <form [formGroup]="form"
+            (ngSubmit)="editing ? atualizarCliente() : adicionarCliente()">
+
+        <h5 class="fw-bold mb-3">
+          <mat-icon class="me-1">{{ editing ? 'edit' : 'person_add' }}</mat-icon>
+          {{ editing ? 'Editar Cliente' : 'Adicionar Novo Cliente' }}
+        </h5>
+
+        <div class="row g-3">
+
+          <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Nome *</mat-label>
+              <input matInput formControlName="nome" placeholder="Nome completo">
+              <mat-error *ngIf="form.get('nome')?.invalid && form.get('nome')?.touched">
+                Nome é obrigatório
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>CPF *</mat-label>
+              <input matInput formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00">
+              <mat-error *ngIf="form.get('cpf')?.invalid && form.get('cpf')?.touched">
+                CPF é obrigatório e deve ter 11 dígitos
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Telefone</mat-label>
+              <input matInput formControlName="telefone" placeholder="(11) 99999-9999">
+            </mat-form-field>
+          </div>
+
+          <div class="col-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="endereco" placeholder="Rua, número, bairro, cidade - estado">
+            </mat-form-field>
+          </div>
+
+        </div>
+
+        <div class="d-flex justify-content-center gap-2 mt-3">
+          <button mat-raised-button color="primary" type="submit" [disabled]="carregando">
+            <mat-icon>{{ editing ? 'save' : 'add' }}</mat-icon>
+            {{ editing ? 'Atualizar' : 'Adicionar' }}
+          </button>
+
+          <button *ngIf="editing" mat-button color="warn" type="button" (click)="resetForm()">
+            <mat-icon>cancel</mat-icon>
+            Cancelar
+          </button>
+        </div>
+
+      </form>
+    </mat-card>
+
+    <mat-card *ngIf="dados.length === 0"
+              class="text-center p-4 bg-light shadow-sm rounded">
+      <mat-icon class="display-2 text-muted mb-3">people</mat-icon>
+      <h5 class="text-muted">Nenhum cliente cadastrado</h5>
+      <p class="text-muted">Use o formulário acima para adicionar o primeiro cliente.</p>
+    </mat-card>
+
+    <div *ngIf="dados.length > 0" class="table-responsive">
+      <table mat-table [dataSource]="dados" class="mat-elevation-z2 table align-middle">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let c">{{ c.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="uuid">
+          <th mat-header-cell *matHeaderCellDef>UUID</th>
+          <td mat-cell *matCellDef="let c"
+              class="text-truncate" style="max-width: 150px;" [title]="c.uuid">
+            {{ c.uuid }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let c">{{ c.nome }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="cpf">
+          <th mat-header-cell *matHeaderCellDef>CPF</th>
+          <td mat-cell *matCellDef="let c">{{ c.cpf }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="telefone">
+          <th mat-header-cell *matHeaderCellDef>Telefone</th>
+          <td mat-cell *matCellDef="let c">{{ c.telefone }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="endereco">
+          <th mat-header-cell *matHeaderCellDef>Endereço</th>
+          <td mat-cell *matCellDef="let c">{{ c.endereco }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Ações</th>
+          <td mat-cell *matCellDef="let c" class="text-end">
+
+            <button mat-icon-button color="primary" (click)="editarCliente(c)">
+              <mat-icon>edit</mat-icon>
+            </button>
+
+            <button mat-icon-button color="warn" (click)="prepararDelecao(c)">
+              <mat-icon>delete</mat-icon>
+            </button>
+
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['id','uuid','nome','cpf','telefone','endereco','acoes']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['id','uuid','nome','cpf','telefone','endereco','acoes'];"></tr>
+
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div *ngIf="clienteParaDeletar" class="modal-backdrop fade show"></div>
+
+<div *ngIf="clienteParaDeletar" class="modal fade show d-block" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content shadow-lg">
+
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Confirmar Deleção</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="cancelarDelecao()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Tem certeza que deseja deletar o cliente <strong>{{ clienteParaDeletar.nome }}</strong>?</p>
+
+        <p class="text-muted small mb-3">
+          ID: {{ clienteParaDeletar.id }} <br>
+          CPF: {{ clienteParaDeletar.cpf }}
+        </p>
+
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+          <mat-icon class="me-2">warning</mat-icon>
+          <div>
+            <strong>Atenção:</strong> Esta ação não pode ser desfeita.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cancelarDelecao()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger d-flex align-items-center gap-2" (click)="confirmarDelecao()">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">delete</mat-icon>
+          Confirmar Deleção
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
